@@ -137,7 +137,7 @@ for algoritmo in ["Dijkstra", "Bellman-Ford"]:
     if sub_alg.empty:
         continue
 
-    fig, axes = plt.subplots(1, len(tamanhos_v), figsize=(15, 4.8), sharey=False)
+    fig, axes = plt.subplots(1, len(tamanhos_v), figsize=(15, 4.8), sharey=True)
     if len(tamanhos_v) == 1:
         axes = [axes]
 
