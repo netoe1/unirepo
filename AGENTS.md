@@ -2,7 +2,7 @@
 
 ## Contexto antes de implementar
 
-O tema, o escopo e as tecnologias do trabalho ainda serão definidos. Não presuma funcionalidades, arquitetura, linguagem, framework ou comandos de teste que não estejam documentados no repositório.
+O propósito está definido em `.specs/constitution.md` e `.specs/enunciado.md`: uma aplicação desktop simples em Java para autocompletar termos locais usando uma Trie. Não presuma funcionalidades, arquitetura, framework ou comandos de teste além do que estiver documentado no repositório.
 
 Antes de propor ou implementar uma feature:
 
