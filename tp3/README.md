@@ -21,7 +21,7 @@ Inicie a aplicação a partir da pasta `tp3`:
 java -cp bin App
 ```
 
-Por padrão, os termos são lidos de `data/terms.txt`, um termo por linha em UTF-8. Para usar outro arquivo local:
+Por padrão, os termos são lidos de `data/terms.txt`, um termo por linha em UTF-8. Se iniciar a aplicação a partir da raiz do repositório, ela também procura `tp3/data/terms.txt`. Para usar outro arquivo local:
 
 ```sh
 java -cp bin App caminho/para/termos.txt

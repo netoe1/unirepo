@@ -11,6 +11,7 @@ public final class Tests {
         trieHandlesDuplicatesAndLimits();
         trieCapsSuggestionsAtRequestedLimit();
         trieHandlesEmptyAndInvalidInputs();
+        termsLoaderResolvesDefaultPathFromProjectOrRepositoryRoot();
         termsLoaderReadsUtf8AndSkipsBlankLines();
         termsLoaderReportsMissingOrEmptyFiles();
         System.out.println("All tests passed.");
@@ -80,6 +81,34 @@ public final class Tests {
             equal(List.of("árvore", "árvore binária"), trie.suggest("ÁR", 10));
         } finally {
             Files.deleteIfExists(file);
+        }
+    }
+
+    private static void termsLoaderResolvesDefaultPathFromProjectOrRepositoryRoot() throws IOException {
+        Path repository = Files.createTempDirectory("autocomplete-repository");
+        Path module = repository.resolve("tp3");
+        Path moduleData = module.resolve("data");
+        Path moduleTerms = moduleData.resolve("terms.txt");
+        Files.createDirectories(moduleData);
+        Files.writeString(moduleTerms, "prefix\n", StandardCharsets.UTF_8);
+
+        Path projectData = repository.resolve("data");
+        Path projectTerms = projectData.resolve("terms.txt");
+        try {
+            equal(moduleTerms, TermsLoader.defaultTermsFile(module));
+            equal(moduleTerms, TermsLoader.defaultTermsFile(repository));
+
+            Files.createDirectories(projectData);
+            Files.writeString(projectTerms, "local\n", StandardCharsets.UTF_8);
+            equal(projectTerms, TermsLoader.defaultTermsFile(repository));
+            equal(projectTerms, TermsLoader.defaultTermsFile(projectData.getParent()));
+        } finally {
+            Files.deleteIfExists(projectTerms);
+            Files.deleteIfExists(projectData);
+            Files.deleteIfExists(moduleTerms);
+            Files.deleteIfExists(moduleData);
+            Files.deleteIfExists(module);
+            Files.deleteIfExists(repository);
         }
     }
 

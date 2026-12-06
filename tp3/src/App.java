@@ -19,7 +19,9 @@ public class App {
     private static final int MAX_SUGGESTIONS = 10;
 
     public static void main(String[] args) {
-        Path termsFile = args.length > 0 ? Path.of(args[0]) : Path.of("data", "terms.txt");
+        Path termsFile = args.length > 0
+                ? Path.of(args[0])
+                : TermsLoader.defaultTermsFile(Path.of("."));
         Trie trie;
         try {
             trie = TermsLoader.load(termsFile);

@@ -7,6 +7,19 @@ public final class TermsLoader {
     private TermsLoader() {
     }
 
+    public static Path defaultTermsFile(Path workingDirectory) {
+        Path projectTerms = workingDirectory.resolve("data").resolve("terms.txt");
+        if (Files.isRegularFile(projectTerms)) {
+            return projectTerms;
+        }
+
+        Path repositoryTerms = workingDirectory.resolve("tp3").resolve("data").resolve("terms.txt");
+        if (Files.isRegularFile(repositoryTerms)) {
+            return repositoryTerms;
+        }
+        return projectTerms;
+    }
+
     public static Trie load(Path file) throws IOException {
         Trie trie = new Trie();
         int loadedTerms = 0;
