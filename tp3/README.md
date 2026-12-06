@@ -1,14 +1,14 @@
 # Autocompletar com Trie
 
-Aplicação desktop simples em Java para demonstrar sugestões locais por prefixo usando uma Trie. A aplicação não é um mecanismo de busca real e não acessa a internet nem utiliza IA.
+Aplicação desktop simples em JavaFX para demonstrar sugestões locais por prefixo usando uma Trie. A aplicação não é um mecanismo de busca real e não acessa a internet nem utiliza IA.
 
 A especificação funcional e técnica está em [system-specification.md](../.specs/system-specification.md).
 
 ## Requisitos
 
-- JDK 17 ou superior.
+- JDK 25 (LTS) ou superior.
 - GNU Make.
-- Swing, incluído no JDK.
+- Maven 3.9 ou superior; OpenJFX 17.0.21 é resolvido automaticamente pelo Maven.
 
 ## Compilar e executar
 
@@ -27,8 +27,10 @@ make compile
 Por padrão, os termos são lidos de `tp3/data/terms.txt`, um termo por linha em UTF-8. O arquivo incluído contém mais de 2.100 consultas genéricas de demonstração sobre temas cotidianos. A lista é sintética e não representa dados ou estatísticas coletados do Google. Para usar outro arquivo local, execute a aplicação informando o caminho a partir da pasta `tp3`:
 
 ```sh
-cd tp3 && java -cp bin App caminho/para/termos.txt
+cd tp3 && mvn javafx:run -Djavafx.args="caminho/para/termos.txt"
 ```
+
+Na primeira execução, Maven baixa os módulos OpenJFX declarados em `tp3/pom.xml`. GNU Make continua sendo a interface recomendada para compilar e executar.
 
 Um arquivo ausente, ilegível ou sem termos válidos impede a inicialização e gera uma mensagem de erro.
 
@@ -40,7 +42,7 @@ Na raiz do repositório, compile e execute os testes automatizados:
 make test
 ```
 
-Os testes não requerem framework nem dependências externas.
+Os testes não requerem framework de testes externo; Maven compila a aplicação e executa a classe `Tests`.
 
 ## Como a Trie gera sugestões
 
@@ -48,13 +50,13 @@ A Trie guarda os termos como caminhos de caracteres: cada nó representa um pont
 
 Por exemplo, ao digitar `receita de bolo`, a Trie percorre esse prefixo e pode sugerir `receita de bolo de cenoura`. A aplicação não compara o prefixo percorrendo linearmente todo o arquivo nem realiza uma pesquisa na web.
 
-Para remover as classes compiladas:
+Para remover as saídas de compilação:
 
 ```sh
 make clean
 ```
 
-## Regras iniciais
+## Regras implementadas
 
 - A busca ignora diferenças entre maiúsculas e minúsculas e preserva diferenças de acentos.
 - Espaços no início e no fim do prefixo/termo são removidos; espaços internos são mantidos.

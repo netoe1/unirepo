@@ -1,25 +1,20 @@
 .PHONY: all compile run test clean
 .DEFAULT_GOAL := run
 
-JAVAC ?= javac
-JAVA ?= java
-BUILD_DIR := tp3/bin
-SOURCES := $(wildcard tp3/src/*.java)
-TEST_SOURCES := $(wildcard tp3/test/*.java)
+MVN ?= mvn
+POM := tp3/pom.xml
 
 all: run
 
 compile:
-	mkdir -p $(BUILD_DIR)
-	$(JAVAC) --release 17 -encoding UTF-8 -d $(BUILD_DIR) $(SOURCES)
+	$(MVN) -f $(POM) compile
 
-run: compile
-	cd tp3 && $(JAVA) -cp bin App
+run:
+	$(MVN) -f $(POM) javafx:run
 
 test:
-	mkdir -p $(BUILD_DIR)
-	$(JAVAC) --release 17 -encoding UTF-8 -d $(BUILD_DIR) $(SOURCES) $(TEST_SOURCES)
-	cd tp3 && $(JAVA) -cp bin Tests
+	$(MVN) -f $(POM) test-compile exec:java -Dexec.mainClass=Tests -Dexec.classpathScope=test
 
 clean:
-	rm -rf $(BUILD_DIR)
+	$(MVN) -f $(POM) clean
+	rm -rf tp3/bin

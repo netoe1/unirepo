@@ -32,7 +32,7 @@ public final class TermsLoader {
         }
 
         if (loadedTerms == 0) {
-            throw new IOException("No terms found in " + file);
+            throw new IOException("Nenhum termo encontrado em " + file);
         }
         return trie;
     }
