@@ -5,40 +5,46 @@ Aplicação desktop simples em Java para demonstrar sugestões locais por prefix
 ## Requisitos
 
 - JDK 17 ou superior.
+- GNU Make.
 - Swing, incluído no JDK.
 
 ## Compilar e executar
 
-Na pasta `tp3`, compile as classes:
+Na raiz do repositório, rode:
 
 ```sh
-javac --release 17 -encoding UTF-8 -d bin src/*.java
+make
 ```
 
-Inicie a aplicação a partir da pasta `tp3`:
+O alvo padrão compila a aplicação e abre a janela. Para compilar sem iniciar a interface:
 
 ```sh
-java -cp bin App
+make compile
 ```
 
-Por padrão, os termos são lidos de `data/terms.txt`, um termo por linha em UTF-8. O arquivo incluído contém mais de 2.100 consultas genéricas de demonstração sobre temas cotidianos. A lista é sintética e não representa dados ou estatísticas coletados do Google. Se iniciar a aplicação a partir da raiz do repositório, ela também procura `tp3/data/terms.txt`. Para usar outro arquivo local:
+Por padrão, os termos são lidos de `tp3/data/terms.txt`, um termo por linha em UTF-8. O arquivo incluído contém mais de 2.100 consultas genéricas de demonstração sobre temas cotidianos. A lista é sintética e não representa dados ou estatísticas coletados do Google. Para usar outro arquivo local, execute a aplicação informando o caminho a partir da pasta `tp3`:
 
 ```sh
-java -cp bin App caminho/para/termos.txt
+cd tp3 && java -cp bin App caminho/para/termos.txt
 ```
 
 Um arquivo ausente, ilegível ou sem termos válidos impede a inicialização e gera uma mensagem de erro.
 
 ## Testes automatizados
 
-Na pasta `tp3`, compile a aplicação e os testes e execute a suíte:
+Na raiz do repositório, compile e execute os testes automatizados:
 
 ```sh
-javac --release 17 -encoding UTF-8 -d bin src/*.java test/*.java
-java -cp bin Tests
+make test
 ```
 
 Os testes não requerem framework nem dependências externas.
+
+Para remover as classes compiladas:
+
+```sh
+make clean
+```
 
 ## Regras iniciais
 
