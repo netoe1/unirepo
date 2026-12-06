@@ -107,3 +107,23 @@ As tasks estão ordenadas por dependência. As decisões de produto e de ambient
 - [ ] Fazer uma verificação final seguindo os passos documentados e registrar os comandos de teste executados e seus resultados.
 
 **Critérios de conclusão:** outra pessoa consegue reproduzir a execução e compreender a aplicação e o papel da Trie sem depender de instruções não documentadas.
+
+## Fase 5 — Proposta de migração visual (aguarda aprovação)
+
+### T9 — Migrar a interface para JavaFX com visual de busca minimalista
+
+**Estado:** proposta registrada; não iniciar implementação até receber aprovação explícita do solicitante.
+
+**Depende de:** T1, T2, T3, T4, T5, T6 e aprovação da proposta na seção 15 de `.specs/system-specification.md`.
+
+- [ ] Revisar e aprovar os requisitos visuais e os limites de identidade (inspiração genérica; sem marca ou reprodução pixel-perfect do Google).
+- [ ] Definir como disponibilizar a dependência/runtime OpenJFX compatível com Java 17 e como integrar compilação, testes e execução no Makefile.
+- [ ] Reabrir as decisões da T1 relacionadas à interface e atualizar `.specs/decisions.md` de Swing para a opção JavaFX aprovada.
+- [ ] Substituir a janela Swing por uma janela JavaFX centralizada, com título próprio, campo de entrada destacado e sugestões alinhadas abaixo dele.
+- [ ] Preservar carregamento local, regras de prefixo, normalização, estados da interface e limite atual de 10 resultados.
+- [ ] Atualizar README, decisões e especificação com a implementação aprovada.
+- [ ] Acrescentar ou atualizar testes automatizados para o comportamento novo e executar `make test` e a suíte de regressão pertinente.
+- [ ] Executar o app em ambiente gráfico e verificar manualmente os estados inicial, com sugestões, sem resultados e erro de carregamento.
+- [ ] Revalidar a integração e a documentação das tasks T7 e T8 após a migração.
+
+**Critérios de conclusão:** a migração só é considerada concluída após aprovação prévia, execução reproduzível pelo Makefile, testes passando e verificação manual da interface JavaFX.

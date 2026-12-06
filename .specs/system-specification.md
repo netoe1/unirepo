@@ -2,7 +2,7 @@
 
 ## 1. Objetivo e estado desta especificação
 
-Este documento descreve os requisitos funcionais, os limites, a arquitetura e os critérios de verificação da versão atual do protótipo acadêmico do TP3 de Algoritmos e Classificação de Dados (ACD).
+Este documento descreve os requisitos funcionais, os limites, a arquitetura e os critérios de verificação da versão atual do protótipo acadêmico do TP3 de Algoritmos e Classificação de Dados (ACD). A seção 15 contém uma proposta de mudança de interface ainda não aprovada; ela não altera os requisitos vigentes das seções anteriores.
 
 O documento foi escrito a partir do código em `tp3/src/`, dos testes em `tp3/test/`, da lista local em `tp3/data/terms.txt`, das decisões registradas em [decisions.md](./decisions.md), dos princípios em [constitution.md](./constitution.md) e do [enunciado do TP3](./enunciado.md). As decisões de interface e de comportamento descritas aqui são os defaults atuais do projeto; continuam sujeitas à validação do grupo e do docente.
 
@@ -256,3 +256,85 @@ As verificações manuais de janela e digitação ainda precisam ser feitas em u
 - A distinção de acentos e o tratamento de duplicatas coincidem com o código e os testes atuais; não se presume equivalência de formas Unicode compostas/decompostas.
 - A interface gráfica não tem teste automatizado de interação. A verificação manual dos critérios de aceitação permanece pendente.
 - Requisitos que o grupo ou o docente alterar devem ser refletidos primeiro neste documento e em `decisions.md`, e então na implementação, nos testes e na documentação de execução.
+
+## 15. Proposta pendente — interface JavaFX inspirada em páginas de busca
+
+**Estado:** aguardando revisão e aprovação explícita do solicitante. A implementação atual continua em Swing. Nenhum código, dependência ou configuração JavaFX deve ser alterado até a aprovação desta proposta.
+
+### 15.1 Objetivo
+
+Substituir somente a camada visual Swing por uma janela desktop JavaFX que lembre, de forma genérica, a simplicidade de uma página de busca: conteúdo centralizado, um campo de texto destacado e sugestões locais logo abaixo. A Trie, o arquivo de termos, a consulta por prefixo e as regras da seção 5 devem permanecer inalterados.
+
+A referência ao Google significa apenas inspiração em padrões comuns de interface de busca. A versão proposta deve ter identidade própria: não usar nome, logotipo, wordmark, ícones exclusivos, composição pixel a pixel nem imitar exatamente a paleta do Google. O protótipo continua sendo local e não deve aparentar executar uma pesquisa na web.
+
+### 15.2 Requisitos propostos
+
+| ID | Requisito da proposta | Critério de aceite |
+|---|---|---|
+| P-UI-01 | A janela de autocomplete deve ser implementada com JavaFX, substituindo os componentes Swing da tela atual. | A janela principal e seus controles são JavaFX; `Trie` e `TermsLoader` continuam independentes de JavaFX. |
+| P-UI-02 | O conteúdo principal deve formar uma coluna central, com nome neutro do protótipo, campo de entrada amplo e lista de sugestões alinhada logo abaixo. | O layout permanece legível ao redimensionar a janela e não reproduz uma captura ou composição exata de um serviço existente. |
+| P-UI-03 | O campo deve ter borda discreta e cantos arredondados, placeholder em português e foco visual claro. O fundo deve ser claro e neutro, com realce sutil para a sugestão sob o cursor/foco. | O estilo é consistente, legível e próprio; não depende de recursos carregados da internet. |
+| P-UI-04 | A lista deve parecer visualmente conectada ao campo (como um painel suspenso de autocomplete) e mostrar até 10 sugestões locais em ordem alfabética. | As sugestões continuam obedecendo às regras atuais da Trie e ao limite de 10. |
+| P-UI-05 | A interface deve preservar os estados vazio, com sugestões, sem resultados e falha ao carregar, com mensagens em português. | Campo vazio não lista o catálogo; consulta sem resultado não apresenta sugestões irrelevantes; erro de arquivo continua explícito. |
+| P-UI-06 | Digitar, apagar ou alterar o prefixo deve atualizar as sugestões sem um botão de busca ou envio para um servidor. | Cada alteração consulta a Trie local; nenhuma ação inicia busca externa. |
+| P-UI-07 | A seleção visual de uma sugestão não deve introduzir navegação, pesquisa web ou persistência. | Clicar ou navegar pela lista não inicia comportamento fora do autocomplete já especificado. |
+| P-UI-08 | O nome e a identidade visual devem ser próprios do projeto. | Não há marca, logotipo, wordmark ou reprodução pixel-perfect do Google. |
+
+### 15.3 Esboço funcional da janela
+
+O diagrama representa hierarquia e posicionamento aproximados, não dimensões em pixels nem um mockup final:
+
+```mermaid
+flowchart TB
+    subgraph Stage["Janela desktop JavaFX"]
+        direction TB
+        Space["Espaço livre para manter o conteúdo centralizado"]
+        Title["Título neutro do protótipo"]
+        Search["Campo amplo: digite um prefixo"]
+        Suggestions["Painel alinhado ao campo: até 10 sugestões"]
+        Status["Orientação inicial, contagem ou mensagem sem resultados"]
+        Space --> Title --> Search --> Suggestions --> Status
+    end
+```
+
+### 15.4 Fluxo proposto de interação
+
+```mermaid
+sequenceDiagram
+    actor Pessoa
+    participant FX as Interface JavaFX
+    participant Trie
+    Pessoa->>FX: Digita, apaga ou altera o prefixo
+    FX->>Trie: suggest(prefixo, 10)
+    alt Prefixo vazio
+        Trie-->>FX: Lista vazia
+        FX-->>Pessoa: Mantém orientação inicial
+    else Prefixo não vazio
+        Trie->>Trie: Localiza prefixo, coleta, ordena e limita
+        alt Foram encontradas correspondências
+            Trie-->>FX: Até 10 sugestões locais
+            FX-->>Pessoa: Atualiza painel abaixo do campo
+        else Nenhuma correspondência
+            Trie-->>FX: Lista vazia
+            FX-->>Pessoa: Exibe mensagem de ausência de resultados
+        end
+    end
+```
+
+### 15.5 Impacto técnico e decisões antes da implementação
+
+- JavaFX/OpenJFX não está incluído no JDK usado atualmente. A adoção exige declarar e disponibilizar seus módulos em compilação e execução.
+- Antes de codificar, o grupo deve aprovar a forma de fornecer JavaFX (por exemplo, SDK local ou dependências gerenciadas) e como o Makefile compilará, testará e iniciará o app. A escolha deve preservar `make`, `make compile` e `make test` ou documentar explicitamente qualquer alteração necessária.
+- Recomendação inicial para revisão: manter Java 17, usar OpenJFX 17 e Maven para resolver os módulos, preservando GNU Make como interface de comandos (`make`, `make compile`, `make test`). Essa combinação é apenas uma proposta; confirmar ou substituir por uma alternativa compatível antes de alterar o build.
+- `Trie`, `TermsLoader`, `tp3/data/terms.txt` e os testes de lógica devem manter seus contratos atuais. Os testes de regressão existentes devem continuar passando.
+- A implementação deverá atualizar o README, este documento e `decisions.md`, além de adicionar verificações apropriadas para a nova interface.
+- O ambiente de execução continua precisando de interface gráfica. Testes automatizados não devem exigir um servidor de busca ou conexão de rede; a interação visual final também deve ser conferida manualmente.
+
+### 15.6 Critérios de aprovação da proposta
+
+- [ ] O solicitante aprova a interpretação visual genérica descrita nesta seção, incluindo a exclusão de marca e cópia pixel-perfect do Google.
+- [ ] O solicitante aprova a migração de Swing para JavaFX, incluindo a necessidade de dependências/runtime JavaFX.
+- [ ] O grupo confirma a estratégia de dependências e integração do Makefile antes do início da implementação.
+- [ ] Após aprovação, a implementação preserva as regras de consulta atuais e passa nos testes de regressão e na verificação manual da janela.
+
+Até que os itens de aprovação sejam resolvidos, esta seção é uma proposta para revisão, não um requisito autorizado para implementação.
