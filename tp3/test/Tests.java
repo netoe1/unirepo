@@ -3,6 +3,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Locale;
 
 public final class Tests {
     public static void main(String[] args) throws IOException {
@@ -11,6 +12,7 @@ public final class Tests {
         trieHandlesDuplicatesAndLimits();
         trieCapsSuggestionsAtRequestedLimit();
         trieHandlesEmptyAndInvalidInputs();
+        termsDatasetContainsMoreThanOneThousandUniqueTerms();
         termsLoaderResolvesDefaultPathFromProjectOrRepositoryRoot();
         termsLoaderReadsUtf8AndSkipsBlankLines();
         termsLoaderReportsMissingOrEmptyFiles();
@@ -81,6 +83,21 @@ public final class Tests {
             equal(List.of("árvore", "árvore binária"), trie.suggest("ÁR", 10));
         } finally {
             Files.deleteIfExists(file);
+        }
+    }
+
+    private static void termsDatasetContainsMoreThanOneThousandUniqueTerms() throws IOException {
+        Path file = TermsLoader.defaultTermsFile(Path.of("."));
+        List<String> terms = Files.readAllLines(file, StandardCharsets.UTF_8).stream()
+                .filter(term -> !term.isBlank())
+                .toList();
+        long uniqueTerms = terms.stream()
+                .map(term -> term.toLowerCase(Locale.ROOT))
+                .distinct()
+                .count();
+
+        if (terms.size() <= 1000 || uniqueTerms != terms.size()) {
+            throw new AssertionError("Expected more than 1000 unique search terms in " + file);
         }
     }
 
