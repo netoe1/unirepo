@@ -1,0 +1,134 @@
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+
+public final class Tests {
+    public static void main(String[] args) throws IOException {
+        trieSuggestsSortedCaseInsensitiveMatches();
+        triePreservesAccentDistinctions();
+        trieHandlesDuplicatesAndLimits();
+        trieCapsSuggestionsAtRequestedLimit();
+        trieHandlesEmptyAndInvalidInputs();
+        termsLoaderReadsUtf8AndSkipsBlankLines();
+        termsLoaderReportsMissingOrEmptyFiles();
+        System.out.println("All tests passed.");
+    }
+
+    private static void trieSuggestsSortedCaseInsensitiveMatches() {
+        Trie trie = new Trie();
+        trie.insert("application");
+        trie.insert("Apple");
+        trie.insert("apricot");
+        trie.insert("banana");
+
+        equal(List.of("Apple", "application"), trie.suggest(" AP ", 2));
+        equal(List.of(), trie.suggest("xyz", 10));
+    }
+
+    private static void triePreservesAccentDistinctions() {
+        Trie trie = new Trie();
+        trie.insert("árvore");
+        trie.insert("árvore binária");
+
+        equal(List.of("árvore", "árvore binária"), trie.suggest("ÁR", 10));
+        equal(List.of(), trie.suggest("ar", 10));
+    }
+
+    private static void trieHandlesDuplicatesAndLimits() {
+        Trie trie = new Trie();
+        trie.insert("Apple");
+        trie.insert("APPLE");
+        trie.insert("application");
+        trie.insert("apricot");
+
+        equal(List.of("Apple", "application"), trie.suggest("app", 10));
+        equal(List.of("Apple"), trie.suggest("app", 1));
+        equal(List.of(), trie.suggest("app", 0));
+    }
+
+    private static void trieCapsSuggestionsAtRequestedLimit() {
+        Trie trie = new Trie();
+        for (int index = 0; index < 12; index++) {
+            trie.insert("item" + (index < 10 ? "0" : "") + index);
+        }
+
+        equal(List.of(
+                "item00", "item01", "item02", "item03", "item04",
+                "item05", "item06", "item07", "item08", "item09"),
+                trie.suggest("item", 10));
+    }
+
+    private static void trieHandlesEmptyAndInvalidInputs() {
+        Trie trie = new Trie();
+        trie.insert("term");
+
+        equal(List.of(), trie.suggest("", 10));
+        equal(List.of(), trie.suggest("   ", 10));
+        throwsIllegalArgument(() -> trie.insert("  "));
+        throwsIllegalArgument(() -> trie.insert(null));
+        throwsIllegalArgument(() -> trie.suggest(null, 10));
+        throwsIllegalArgument(() -> trie.suggest("t", -1));
+    }
+
+    private static void termsLoaderReadsUtf8AndSkipsBlankLines() throws IOException {
+        Path file = Files.createTempFile("autocomplete-terms", ".txt");
+        try {
+            Files.writeString(file, "\nárvore\nÁRVORE\n  \nárvore binária\n", StandardCharsets.UTF_8);
+            Trie trie = TermsLoader.load(file);
+            equal(List.of("árvore", "árvore binária"), trie.suggest("ÁR", 10));
+        } finally {
+            Files.deleteIfExists(file);
+        }
+    }
+
+    private static void termsLoaderReportsMissingOrEmptyFiles() throws IOException {
+        Path directory = Files.createTempDirectory("autocomplete-missing");
+        try {
+            Path missing = directory.resolve("missing.txt");
+            throwsIOException(() -> TermsLoader.load(missing));
+        } finally {
+            Files.deleteIfExists(directory);
+        }
+
+        Path empty = Files.createTempFile("autocomplete-empty", ".txt");
+        try {
+            Files.writeString(empty, "\n \n", StandardCharsets.UTF_8);
+            throwsIOException(() -> TermsLoader.load(empty));
+        } finally {
+            Files.deleteIfExists(empty);
+        }
+    }
+
+    private static void equal(Object expected, Object actual) {
+        if (!expected.equals(actual)) {
+            throw new AssertionError("Expected " + expected + " but got " + actual);
+        }
+    }
+
+    private static void throwsIllegalArgument(Runnable action) {
+        try {
+            action.run();
+        } catch (IllegalArgumentException expected) {
+            return;
+        }
+        throw new AssertionError("Expected IllegalArgumentException");
+    }
+
+    private static void throwsIOException(IoAction action) {
+        try {
+            action.run();
+        } catch (IOException expected) {
+            return;
+        } catch (Exception exception) {
+            throw new AssertionError("Expected IOException but got " + exception, exception);
+        }
+        throw new AssertionError("Expected IOException");
+    }
+
+    @FunctionalInterface
+    private interface IoAction {
+        void run() throws Exception;
+    }
+}

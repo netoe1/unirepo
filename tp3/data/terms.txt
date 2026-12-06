@@ -1,0 +1,20 @@
+algoritmo
+árvore
+árvore binária
+árvore de busca
+árvore trie
+autocompletar
+busca por prefixo
+cadastro local
+classificação de dados
+estrutura de dados
+interface desktop
+Java
+lista de palavras
+pesquisa local
+prefixo
+programação
+sugestão de pesquisa
+termo de busca
+teste automatizado
+trie

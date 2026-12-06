@@ -1,18 +1,51 @@
-## Getting Started
+# Autocompletar com Trie
 
-Welcome to the VS Code Java world. Here is a guideline to help you get started to write Java code in Visual Studio Code.
+Aplicação desktop simples em Java para demonstrar sugestões locais por prefixo usando uma Trie. A aplicação não é um mecanismo de busca real e não acessa a internet nem utiliza IA.
 
-## Folder Structure
+## Requisitos
 
-The workspace contains two folders by default, where:
+- JDK 17 ou superior.
+- Swing, incluído no JDK.
 
-- `src`: the folder to maintain sources
-- `lib`: the folder to maintain dependencies
+## Compilar e executar
 
-Meanwhile, the compiled output files will be generated in the `bin` folder by default.
+Na pasta `tp3`, compile as classes:
 
-> If you want to customize the folder structure, open `.vscode/settings.json` and update the related settings there.
+```sh
+javac --release 17 -encoding UTF-8 -d bin src/*.java
+```
 
-## Dependency Management
+Inicie a aplicação a partir da pasta `tp3`:
 
-The `JAVA PROJECTS` view allows you to manage your dependencies. More details can be found [here](https://github.com/microsoft/vscode-java-dependency#manage-dependencies).
+```sh
+java -cp bin App
+```
+
+Por padrão, os termos são lidos de `data/terms.txt`, um termo por linha em UTF-8. Para usar outro arquivo local:
+
+```sh
+java -cp bin App caminho/para/termos.txt
+```
+
+Um arquivo ausente, ilegível ou sem termos válidos impede a inicialização e gera uma mensagem de erro.
+
+## Testes automatizados
+
+Na pasta `tp3`, compile a aplicação e os testes e execute a suíte:
+
+```sh
+javac --release 17 -encoding UTF-8 -d bin src/*.java test/*.java
+java -cp bin Tests
+```
+
+Os testes não requerem framework nem dependências externas.
+
+## Regras iniciais
+
+- A busca ignora diferenças entre maiúsculas e minúsculas e preserva diferenças de acentos.
+- Espaços no início e no fim do prefixo/termo são removidos; espaços internos são mantidos.
+- Prefixo vazio não mostra sugestões.
+- Termos duplicados após normalização são exibidos uma vez, preservando a primeira forma cadastrada.
+- As sugestões são apresentadas em ordem alfabética, com limite de 10.
+
+Essas regras são defaults provisórios registrados em [decisions.md](../.specs/decisions.md) e podem ser ajustados conforme os requisitos finais do grupo/docente.
