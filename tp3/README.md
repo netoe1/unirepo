@@ -21,7 +21,7 @@ Inicie a aplicação a partir da pasta `tp3`:
 java -cp bin App
 ```
 
-Por padrão, os termos são lidos de `data/terms.txt`, um termo por linha em UTF-8. O arquivo incluído contém mais de 1.700 opções de busca de demonstração. Se iniciar a aplicação a partir da raiz do repositório, ela também procura `tp3/data/terms.txt`. Para usar outro arquivo local:
+Por padrão, os termos são lidos de `data/terms.txt`, um termo por linha em UTF-8. O arquivo incluído contém mais de 2.100 consultas genéricas de demonstração sobre temas cotidianos. A lista é sintética e não representa dados ou estatísticas coletados do Google. Se iniciar a aplicação a partir da raiz do repositório, ela também procura `tp3/data/terms.txt`. Para usar outro arquivo local:
 
 ```sh
 java -cp bin App caminho/para/termos.txt

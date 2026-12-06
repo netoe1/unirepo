@@ -99,6 +99,18 @@ public final class Tests {
         if (terms.size() <= 1000 || uniqueTerms != terms.size()) {
             throw new AssertionError("Expected more than 1000 unique search terms in " + file);
         }
+        if (!terms.contains("previsão do tempo hoje")
+                || !terms.contains("receita de bolo de cenoura")
+                || !terms.contains("restaurantes perto de mim")
+                || !terms.contains("como usar o Google Maps")) {
+            throw new AssertionError("Expected generic everyday search queries in " + file);
+        }
+        if (terms.contains("trie")
+                || terms.contains("algoritmo")
+                || terms.contains("java")
+                || terms.contains("busca por prefixo")) {
+            throw new AssertionError("Old technical demo terms remain in " + file);
+        }
     }
 
     private static void termsLoaderResolvesDefaultPathFromProjectOrRepositoryRoot() throws IOException {
