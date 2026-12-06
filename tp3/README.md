@@ -42,6 +42,12 @@ make test
 
 Os testes não requerem framework nem dependências externas.
 
+## Como a Trie gera sugestões
+
+A Trie guarda os termos como caminhos de caracteres: cada nó representa um ponto de código e os nós finais indicam que um termo completo termina ali. Para sugerir opções, o programa percorre a Trie pelo prefixo digitado e, se esse caminho existir, coleta os termos completos descendentes. A lista é ordenada alfabeticamente e limitada a 10 opções.
+
+Por exemplo, ao digitar `receita de bolo`, a Trie percorre esse prefixo e pode sugerir `receita de bolo de cenoura`. A aplicação não compara o prefixo percorrendo linearmente todo o arquivo nem realiza uma pesquisa na web.
+
 Para remover as classes compiladas:
 
 ```sh
@@ -52,8 +58,10 @@ make clean
 
 - A busca ignora diferenças entre maiúsculas e minúsculas e preserva diferenças de acentos.
 - Espaços no início e no fim do prefixo/termo são removidos; espaços internos são mantidos.
+- A Trie não remove acentos nem normaliza equivalências Unicode NFC/NFD.
 - Prefixo vazio não mostra sugestões.
 - Termos duplicados após normalização são exibidos uma vez, preservando a primeira forma cadastrada.
 - As sugestões são apresentadas em ordem alfabética, com limite de 10.
+- Não há busca aproximada, ranking por relevância ou persistência entre execuções.
 
 Essas regras são defaults provisórios registrados em [decisions.md](../.specs/decisions.md) e podem ser ajustados conforme os requisitos finais do grupo/docente.

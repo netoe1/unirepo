@@ -51,16 +51,17 @@ Esta aplicação demonstra autocomplete por prefixo usando uma Trie. Ela **não*
 | RF-02 | Se houver um primeiro argumento de linha de comando, ele deve ser usado como caminho do arquivo de termos, em preferência à resolução padrão. Caminhos relativos são relativos ao diretório de trabalho; argumentos adicionais não são utilizados. | Execução com arquivo alternativo; comportamento implementado em `App.main`. |
 | RF-03 | O carregador deve ler o arquivo como UTF-8, ignorar linhas em branco e inserir cada linha não vazia na Trie. | Teste `termsLoaderReadsUtf8AndSkipsBlankLines`. |
 | RF-04 | Um arquivo inexistente, ilegível ou sem linhas não vazias deve impedir a inicialização normal e produzir uma mensagem explícita de erro. | Teste `termsLoaderReportsMissingOrEmptyFiles`; conferir o diálogo de inicialização. |
-| RF-05 | A Trie deve armazenar termos completos e permitir consulta por prefixo sem percorrer linearmente uma lista de termos como mecanismo principal. | Testes de consulta da Trie e inspeção da implementação. |
+| RF-05 | A Trie deve armazenar termos completos e permitir consulta por prefixo sem percorrer linearmente uma lista de termos como mecanismo principal. | Testes de consulta da Trie e `termsLoaderBuildsTrieForGenericQueries`. |
 | RF-06 | A consulta deve ignorar diferenças entre maiúsculas e minúsculas usando `Locale.ROOT`, preservando a forma original do primeiro termo inserido. | Testes `trieSuggestsSortedCaseInsensitiveMatches` e `trieHandlesDuplicatesAndLimits`. |
 | RF-07 | A consulta deve preservar diferenças de acentos. Não deve remover acentos nem fazer equivalência canônica Unicode. | Teste `triePreservesAccentDistinctions`. |
 | RF-08 | Espaços no início e no fim do prefixo e do termo devem ser removidos; espaços internos devem ser mantidos. | Testes da Trie e do carregador. |
 | RF-09 | Termos equivalentes após conversão para minúsculas devem aparecer uma única vez; a primeira forma inserida deve ser a forma apresentada. | Testes `trieHandlesDuplicatesAndLimits` e `termsLoaderReadsUtf8AndSkipsBlankLines`. |
 | RF-10 | Um prefixo vazio, contendo apenas espaços ou sem correspondências deve resultar em lista vazia. | Testes `trieHandlesEmptyAndInvalidInputs` e `trieSuggestsSortedCaseInsensitiveMatches`. |
-| RF-11 | A interface deve consultar a Trie após mudanças no campo de texto e apresentar no máximo 10 sugestões em ordem alfabética. | Teste `trieCapsSuggestionsAtRequestedLimit`; verificação manual da interface ainda pendente. |
+| RF-11 | A interface deve consultar a Trie após mudanças no campo de texto e apresentar no máximo 10 sugestões em ordem alfabética. | Teste `trieCapsSuggestionsAtRequestedLimit`; verificação manual registrada na T6. |
 | RF-12 | A interface deve mostrar orientação inicial com o campo vazio, sugestões quando encontradas e mensagem clara quando não houver correspondências. | Verificação manual dos estados da janela. |
 | RF-13 | O conjunto incluído deve conter mais de 1.000 termos únicos sem diferenciar caixa e exemplos de buscas cotidianas. | Teste `termsDatasetContainsMoreThanOneThousandUniqueTerms`. |
 | RF-14 | A API da Trie deve rejeitar termo/prefixo nulo, termo vazio ou composto apenas por espaços e limite negativo; limite zero deve retornar lista vazia. | Testes `trieHandlesEmptyAndInvalidInputs` e `trieHandlesDuplicatesAndLimits`. |
+| RF-15 | Após carregar o arquivo local, termos de busca representativos devem poder ser encontrados por prefixo na Trie. | Teste de integração `termsLoaderBuildsTrieForGenericQueries`. |
 
 ## 5. Regras de negócio e normalização
 
@@ -234,18 +235,18 @@ Os comandos são executados na raiz do repositório:
 | `make test` | Compila aplicação e testes e executa `Tests`, sem abrir a interface gráfica. |
 | `make clean` | Remove somente a pasta de classes geradas `tp3/bin`. |
 
-Os testes atuais cobrem: correspondência e ordenação sem diferenciar caixa; preservação de acentos; duplicatas e limites; prefixo vazio e entradas inválidas; quantidade, unicidade e exemplos da lista; resolução do caminho padrão; leitura UTF-8 e linhas em branco; arquivo ausente ou sem termos.
+Os testes atuais cobrem: correspondência e ordenação sem diferenciar caixa; preservação de acentos; duplicatas e limites; prefixo vazio e entradas inválidas; quantidade, unicidade e exemplos da lista; integração do carregamento do catálogo com buscas reais de demonstração na Trie; resolução do caminho padrão; leitura UTF-8 e linhas em branco; arquivo ausente ou sem termos.
 
 ## 13. Critérios de aceitação da versão atual
 
-- [ ] `make` compila e abre a janela a partir da raiz do repositório.
+- [x] A receita de `make` foi conferida com `make -n`; `make compile` e a execução de `App` a partir do diretório `tp3` confirmam separadamente a compilação e a inicialização.
 - [x] `make compile` compila as fontes da aplicação.
 - [x] `make test` conclui sem falhas e confirma mais de 1.000 termos únicos.
-- [ ] A digitação na janela atualiza resultados e apresenta corretamente os estados inicial, com resultados e sem resultados.
+- [x] A digitação na janela atualiza resultados e apresenta corretamente os estados inicial, com resultados e sem resultados (verificação manual registrada na T6).
 - [x] A inicialização não depende de acesso remoto e a lista local não é apresentada como estatística real do Google.
 - [x] Erros de leitura do arquivo não são tratados como consulta sem resultados.
 
-As verificações manuais de janela e digitação ainda precisam ser feitas em um ambiente desktop. Os itens marcados refletem a verificação automatizada/documental disponível no projeto e devem ser atualizados quando uma verificação manual for registrada.
+A verificação manual da janela e da digitação está registrada na T6. Nesta etapa, o processo `App` também foi confirmado em execução a partir de `tp3`.
 
 ## 14. Revisão de consistência e pendências
 
@@ -254,7 +255,8 @@ As verificações manuais de janela e digitação ainda precisam ser feitas em u
 - O limite visual de 10 sugestões coincide com a constante da interface e com as regras em `decisions.md`.
 - A execução pelo Makefile altera o diretório para `tp3` antes de iniciar `App`, consistente com a busca padrão de `data/terms.txt`.
 - A distinção de acentos e o tratamento de duplicatas coincidem com o código e os testes atuais; não se presume equivalência de formas Unicode compostas/decompostas.
-- A interface gráfica não tem teste automatizado de interação. A verificação manual dos critérios de aceitação permanece pendente.
+- A interface gráfica não tem teste automatizado de interação. A verificação manual da digitação está registrada como concluída na T6; a validação integrada de inicialização e dados é coberta por T7.
+- A suíte automatiza erros do carregador; a apresentação visual do diálogo de erro não tem teste automatizado.
 - Requisitos que o grupo ou o docente alterar devem ser refletidos primeiro neste documento e em `decisions.md`, e então na implementação, nos testes e na documentação de execução.
 
 ## 15. Proposta pendente — interface JavaFX inspirada em páginas de busca

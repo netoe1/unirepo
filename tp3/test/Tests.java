@@ -13,6 +13,7 @@ public final class Tests {
         trieCapsSuggestionsAtRequestedLimit();
         trieHandlesEmptyAndInvalidInputs();
         termsDatasetContainsMoreThanOneThousandUniqueTerms();
+        termsLoaderBuildsTrieForGenericQueries();
         termsLoaderResolvesDefaultPathFromProjectOrRepositoryRoot();
         termsLoaderReadsUtf8AndSkipsBlankLines();
         termsLoaderReportsMissingOrEmptyFiles();
@@ -110,6 +111,17 @@ public final class Tests {
                 || terms.contains("java")
                 || terms.contains("busca por prefixo")) {
             throw new AssertionError("Old technical demo terms remain in " + file);
+        }
+    }
+
+    private static void termsLoaderBuildsTrieForGenericQueries() throws IOException {
+        Path file = TermsLoader.defaultTermsFile(Path.of("."));
+        Trie trie = TermsLoader.load(file);
+
+        if (!trie.suggest("PREVISÃO DO TEMPO HOJE", 10).contains("previsão do tempo hoje")
+                || !trie.suggest("RECEITA DE BOLO DE CENOURA", 10)
+                        .contains("receita de bolo de cenoura")) {
+            throw new AssertionError("Loaded terms should be suggested by their prefixes");
         }
     }
 

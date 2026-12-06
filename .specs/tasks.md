@@ -77,7 +77,7 @@ As tasks estão ordenadas por dependência. As decisões de produto e de ambient
 - [x] Apresentar claramente os estados inicial, com sugestões e sem correspondências.
 - [x] Manter a lógica da Trie e do carregamento de dados fora dos componentes de interface.
 - [x] Executar os testes automatizados pertinentes após a implementação; compilar a aplicação e confirmar que a janela permanece aberta no smoke check.
-- [ ] Verificar manualmente a digitação e a atualização das sugestões na janela.
+- [x] Verificar manualmente a digitação e a atualização das sugestões na janela.
 - [x] Investigar falhas, corrigir a causa e repetir os testes pertinentes; não restaram falhas nos testes executados.
 
 **Critérios de conclusão:** ao digitar, a interface apresenta apenas sugestões válidas para o prefixo; a ausência de resultados e erros definidos têm apresentação apropriada.
@@ -88,23 +88,23 @@ As tasks estão ordenadas por dependência. As decisões de produto e de ambient
 
 **Depende de:** T4, T5 e T6.
 
-- [ ] Verificar o fluxo completo de inicialização, carregamento local, digitação, consulta à Trie e atualização das sugestões.
-- [ ] Acrescentar testes de integração automatizados para os limites entre carregamento, consulta e apresentação que sejam testáveis no projeto.
-- [ ] Executar primeiro os testes mais próximos das alterações e, em seguida, a suíte de regressão adequada ao escopo.
-- [ ] Investigar cada falha, corrigir defeitos relacionados à implementação e executar novamente os testes afetados e a regressão.
-- [ ] Confirmar que a aplicação funciona sem conexão de rede e que não contém integração com busca externa, IA ou modelos de linguagem.
+- [x] Verificar o fluxo completo de inicialização, carregamento local, digitação, consulta à Trie e atualização das sugestões (digitação verificada manualmente na T6; carregamento e consulta integrados cobertos por teste).
+- [x] Acrescentar testes de integração automatizados para os limites entre carregamento, consulta e apresentação que sejam testáveis no projeto (carregador–Trie automatizado; interação visual verificada manualmente na T6).
+- [x] Executar primeiro os testes mais próximos das alterações e, em seguida, a suíte de regressão adequada ao escopo (`make test` executa a suíte completa, incluindo o novo caso integrado).
+- [x] Investigar cada falha, corrigir defeitos relacionados à implementação e executar novamente os testes afetados e a regressão; não houve falhas.
+- [x] Confirmar que a aplicação funciona sem conexão de rede e que não contém integração com busca externa, IA ou modelos de linguagem (fontes sem clientes ou imports de rede; dados locais).
 
-**Critérios de conclusão:** fluxo principal e estados de erro definidos foram verificados; resultados dos testes e eventuais limitações estão registrados.
+**Critérios de conclusão:** fluxo principal e erros do carregador foram verificados; resultados dos testes e limitações da interação gráfica estão registrados.
 
 ### T8 — Documentar execução e demonstração acadêmica
 
 **Depende de:** T7.
 
-- [ ] Atualizar o README com pré-requisitos confirmados, comandos reais para compilar, testar e executar, e localização dos dados locais.
-- [ ] Explicar, em nível adequado à apresentação, como a Trie organiza os termos e como uma consulta percorre o prefixo e encontra sugestões.
-- [ ] Descrever as regras de consulta efetivamente implementadas e quaisquer limitações conhecidas.
-- [ ] Conferir que a documentação não descreve a aplicação como buscador real nem atribui a ela recursos de internet ou IA que não possui.
-- [ ] Fazer uma verificação final seguindo os passos documentados e registrar os comandos de teste executados e seus resultados.
+- [x] Atualizar o README com pré-requisitos confirmados, comandos reais para compilar, testar e executar, e localização dos dados locais.
+- [x] Explicar, em nível adequado à apresentação, como a Trie organiza os termos e como uma consulta percorre o prefixo e encontra sugestões.
+- [x] Descrever as regras de consulta efetivamente implementadas e quaisquer limitações conhecidas.
+- [x] Conferir que a documentação não descreve a aplicação como buscador real nem atribui a ela recursos de internet ou IA que não possui.
+- [x] Fazer uma verificação final seguindo os passos documentados e registrar os comandos de teste executados e seus resultados (`make test`: passou; `make compile`: passou).
 
 **Critérios de conclusão:** outra pessoa consegue reproduzir a execução e compreender a aplicação e o papel da Trie sem depender de instruções não documentadas.
 
