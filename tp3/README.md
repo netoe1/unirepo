@@ -2,6 +2,8 @@
 
 Aplicação desktop simples em Java para demonstrar sugestões locais por prefixo usando uma Trie. A aplicação não é um mecanismo de busca real e não acessa a internet nem utiliza IA.
 
+A especificação funcional e técnica está em [system-specification.md](../.specs/system-specification.md).
+
 ## Requisitos
 
 - JDK 17 ou superior.

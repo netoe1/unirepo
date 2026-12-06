@@ -14,7 +14,7 @@ As tasks estão ordenadas por dependência. As decisões de produto e de ambient
 - [x] Definir consulta sem diferenciar maiúsculas/minúsculas, preservando distinção de acentos; remover espaços periféricos; não sugerir para prefixo vazio; ignorar linhas vazias e duplicatas; ordenar alfabeticamente e exibir até 10 sugestões.
 - [x] Usar arquivo UTF-8 `data/terms.txt`, um termo por linha, com exemplos em português; erros de leitura devem ser apresentados explicitamente.
 - [x] Usar `javac`/`java` e testes Java sem framework externo, evitando dependências de build/teste na primeira versão.
-- [x] Registrar essas escolhas provisórias em `.specs/decisions.md`; revisar se o grupo ou o docente definir requisitos diferentes.
+- [x] Registrar as escolhas provisórias em `.specs/decisions.md` e os requisitos detalhados em `.specs/system-specification.md`; revisar se o grupo ou o docente definir requisitos diferentes.
 
 **Critérios de conclusão:** decisões iniciais estão registradas e podem ser revistas; nenhuma decisão implica acesso à internet ou uso de IA.
 
