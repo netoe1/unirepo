@@ -11,6 +11,44 @@ As decisões vigentes estão em [decisions.md](../.specs/decisions.md); princíp
 - GNU Make.
 - Maven 3.9 ou superior; OpenJFX 17.0.21 é resolvido automaticamente pelo Maven.
 
+## Instalar o Maven
+
+O Maven compila e executa o projeto e baixa o JavaFX configurado nele. GNU Make não substitui o Maven. Instale o Maven 3.9 ou superior conforme seu sistema:
+
+**Ubuntu/Debian**
+
+```sh
+sudo apt update
+sudo apt install maven
+```
+
+**Fedora**
+
+```sh
+sudo dnf install maven
+```
+
+**Windows** (PowerShell com WinGet)
+
+```powershell
+winget install --id Apache.Maven -e
+```
+
+**macOS** (com Homebrew)
+
+```sh
+brew install maven
+```
+
+Depois da instalação, feche e reabra o terminal e confira as versões:
+
+```sh
+mvn -version
+java -version
+```
+
+O Maven precisa mostrar a versão 3.9 ou superior e usar o JDK 25 ou superior. Maven não instala o JDK. Se o gerenciador do seu sistema instalar uma versão antiga do Maven, siga o [guia oficial de instalação do Apache Maven](https://maven.apache.org/install.html).
+
 ## Compilar e executar
 
 Na raiz do repositório, rode:
