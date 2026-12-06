@@ -2,6 +2,8 @@
 
 As tasks estão ordenadas por dependência. As decisões de produto e de ambiente da Task 1 precisam ser registradas antes de implementar os componentes que dependem delas. Não marcar uma task como concluída apenas porque o código foi escrito: os critérios e testes indicados também precisam ser verificados.
 
+> **Nota de status:** esta lista é o histórico do trabalho, não a fonte isolada dos requisitos vigentes. A proposta inicial de Swing/Java 17 foi substituída pela T9 (JavaFX) e pela decisão posterior de compilar para Java 25. Para o comportamento atual, consulte [system-specification.md](./system-specification.md) e [decisions.md](./decisions.md).
+
 ## Fase 1 — Definições e base do projeto
 
 ### T1 — Definir requisitos e decisões pendentes

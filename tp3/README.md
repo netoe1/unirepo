@@ -3,6 +3,7 @@
 Aplicação desktop simples em JavaFX para demonstrar sugestões locais por prefixo usando uma Trie. A aplicação não é um mecanismo de busca real e não acessa a internet nem utiliza IA.
 
 A especificação funcional e técnica está em [system-specification.md](../.specs/system-specification.md).
+As decisões vigentes estão em [decisions.md](../.specs/decisions.md); princípios e contexto acadêmico estão em [constitution.md](../.specs/constitution.md) e [enunciado.md](../.specs/enunciado.md).
 
 ## Requisitos
 
@@ -66,4 +67,4 @@ make clean
 - As sugestões são apresentadas em ordem alfabética, com limite de 10.
 - Não há busca aproximada, ranking por relevância ou persistência entre execuções.
 
-Essas regras são defaults provisórios registrados em [decisions.md](../.specs/decisions.md) e podem ser ajustados conforme os requisitos finais do grupo/docente.
+Essas regras são as decisões vigentes registradas em [decisions.md](../.specs/decisions.md). Mudanças aprovadas pelo grupo/docente devem atualizar a especificação, os testes e esta documentação.
