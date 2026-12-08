@@ -1,7 +1,10 @@
 import java.io.IOException;
 import java.net.URL;
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import javafx.application.Application;
 import javafx.application.Platform;
 import javafx.collections.FXCollections;
@@ -16,10 +19,11 @@ import javafx.scene.control.ListView;
 import javafx.scene.control.Separator;
 import javafx.scene.control.TextField;
 import javafx.scene.control.ProgressBar;
+import javafx.scene.control.TreeItem;
+import javafx.scene.control.TreeView;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.layout.HBox;
-import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
@@ -62,34 +66,47 @@ public class App extends Application {
         termLabel.getStyleClass().add("loading-term");
         termLabel.setWrapText(true);
 
-        Label pathTitle = new Label("Caminho atual");
-        pathTitle.getStyleClass().add("loading-path-title");
+        Label trieTitle = new Label("Estrutura acumulada");
+        trieTitle.getStyleClass().add("loading-path-title");
 
-        FlowPane characterPath = new FlowPane(6, 6);
-        characterPath.setAlignment(Pos.CENTER_LEFT);
-        characterPath.setMinHeight(58);
-        characterPath.setPrefWrapLength(390);
+        Label trieHint = new Label("O ramo destacado acompanha o termo atual; ✓ marca um termo completo.");
+        trieHint.getStyleClass().add("loading-progress-label");
+        trieHint.setWrapText(true);
+
+        TreeItem<String> rootNode = new TreeItem<>("raiz");
+        rootNode.setExpanded(true);
+        TreeView<String> trieTree = new TreeView<>(rootNode);
+        trieTree.setShowRoot(true);
+        trieTree.setAccessibleText("Trie sendo construída");
+        trieTree.getStyleClass().add("loading-trie-tree");
+        trieTree.setPrefHeight(390);
+        trieTree.setMinHeight(260);
+        Map<String, TreeItem<String>> nodesByPath = new HashMap<>();
+        nodesByPath.put("", rootNode);
+        List<TreeItem<String>> activePath = new ArrayList<>();
+        activePath.add(rootNode);
 
         VBox left = new VBox(12, subtitle, progress, progressLabel);
         left.setMaxWidth(290);
         left.setAlignment(Pos.CENTER_LEFT);
 
-        VBox right = new VBox(10, termLabel, pathTitle, characterPath);
+        VBox right = new VBox(10, termLabel, trieTitle, trieHint, trieTree);
         right.setAlignment(Pos.TOP_LEFT);
         right.setPadding(new Insets(18));
-        right.setPrefWidth(430);
+        right.setPrefWidth(640);
+        right.setMaxWidth(640);
         right.getStyleClass().add("loading-path-card");
 
         HBox loadingCard = new HBox(26, left, right);
         loadingCard.getStyleClass().add("loading-card");
         loadingCard.setAlignment(Pos.CENTER);
-        loadingCard.setMaxWidth(760);
+        loadingCard.setMaxWidth(1000);
         loadingCard.setPadding(new Insets(30));
 
         VBox content = new VBox(24, title, loadingCard);
         content.setAlignment(Pos.CENTER);
         content.setPadding(new Insets(36));
-        content.setMaxWidth(820);
+        content.setMaxWidth(1060);
 
         StackPane root = new StackPane(content);
         root.getStyleClass().add("app-root");
@@ -98,12 +115,12 @@ public class App extends Application {
         if (stylesheet == null) {
             throw new IllegalStateException("Missing JavaFX stylesheet: autocomplete.css");
         }
-        Scene scene = new Scene(root, 900, 640);
+        Scene scene = new Scene(root, 1120, 720);
         scene.getStylesheets().add(stylesheet.toExternalForm());
 
         stage.setTitle("Carregando Trie");
-        stage.setMinWidth(680);
-        stage.setMinHeight(520);
+        stage.setMinWidth(860);
+        stage.setMinHeight(600);
         stage.setScene(scene);
         stage.show();
 
@@ -117,22 +134,45 @@ public class App extends Application {
                         progressLabel.setText(step.index() + " de " + step.total()
                                 + " termos inseridos");
                         termLabel.setText(step.displayTerm());
-                        characterPath.getChildren().clear();
+                        for (int index = 1; index < activePath.size(); index++) {
+                            activePath.get(index).setExpanded(false);
+                        }
+                        activePath.clear();
+                        activePath.add(rootNode);
+                        rootNode.setExpanded(true);
 
+                        StringBuilder currentPath = new StringBuilder();
+                        TreeItem<String> parent = rootNode;
                         for (Trie.InsertionStep.CharacterStep character : step.characters()) {
-                            Label characterLabel = new Label(character.character());
-                            characterLabel.getStyleClass().add("trie-character");
-                            characterLabel.getStyleClass().add(character.newNode()
-                                    ? "trie-character-new"
-                                    : "trie-character-reused");
-                            characterPath.getChildren().add(characterLabel);
+                            currentPath.append(character.character());
+                            String pathKey = currentPath.toString();
+                            TreeItem<String> node = nodesByPath.get(pathKey);
+
+                            if (character.newNode()) {
+                                if (node != null) {
+                                    throw new IllegalStateException(
+                                            "Trie node already exists for new path: " + pathKey);
+                                }
+                                node = new TreeItem<>(character.character());
+                                parent.getChildren().add(node);
+                                nodesByPath.put(pathKey, node);
+                            } else if (node == null) {
+                                throw new IllegalStateException(
+                                        "Trie node is missing for reused path: " + pathKey);
+                            }
+
+                            parent = node;
+                            activePath.add(node);
+                            node.setExpanded(true);
                         }
 
-                        if (step.isTerminal()) {
-                            Label terminal = new Label("FIM");
-                            terminal.getStyleClass().add("trie-terminal");
-                            characterPath.getChildren().add(terminal);
+                        if (step.isTerminal() && !parent.getValue().endsWith(" ✓")) {
+                            Trie.InsertionStep.CharacterStep lastCharacter =
+                                    step.characters().getLast();
+                            parent.setValue(lastCharacter.character() + " ✓");
                         }
+                        trieTree.getSelectionModel().select(parent);
+                        trieTree.scrollTo(trieTree.getRow(parent));
                     });
                     try {
                         Thread.sleep(3);

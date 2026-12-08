@@ -128,36 +128,6 @@
     -fx-text-fill: #273449;
 }
 
-.trie-character {
-    -fx-alignment: center;
-    -fx-min-width: 36px;
-    -fx-min-height: 36px;
-    -fx-background-radius: 8px;
-    -fx-font-size: 16px;
-    -fx-font-weight: bold;
-}
-
-.trie-character-new {
-    -fx-background-color: #e0e7ff;
-    -fx-text-fill: #3949ab;
-}
-
-.trie-character-reused {
-    -fx-background-color: #edf0f5;
-    -fx-text-fill: #64748b;
-}
-
-.trie-terminal {
-    -fx-alignment: center;
-    -fx-min-height: 36px;
-    -fx-padding: 0 8px;
-    -fx-background-color: #dcfce7;
-    -fx-background-radius: 8px;
-    -fx-text-fill: #166534;
-    -fx-font-size: 11px;
-    -fx-font-weight: bold;
-}
-
 .graph-card {
     -fx-background-color: rgba(255, 255, 255, 0.82);
     -fx-background-radius: 18px;
@@ -178,4 +148,23 @@
 
 .trie-graph {
     -fx-effect: dropshadow(gaussian, rgba(28, 43, 68, 0.06), 12, 0.1, 0, 3);
+}
+
+.loading-trie-tree {
+    -fx-background-color: #ffffff;
+    -fx-background-insets: 0;
+    -fx-border-color: #e2e8f0;
+    -fx-border-radius: 8px;
+    -fx-padding: 6px;
+}
+
+.loading-trie-tree .tree-cell {
+    -fx-cell-size: 26px;
+    -fx-font-size: 13px;
+    -fx-text-fill: #334155;
+}
+
+.loading-trie-tree .tree-cell:filled:selected {
+    -fx-background-color: #e0e7ff;
+    -fx-text-fill: #312e81;
 }
