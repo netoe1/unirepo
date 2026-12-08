@@ -12,6 +12,8 @@ public final class Tests {
         trieHandlesDuplicatesAndLimits();
         trieCapsSuggestionsAtRequestedLimit();
         trieHandlesEmptyAndInvalidInputs();
+        trieReportsInsertionSteps();
+        trieReportsSearchGraph();
         termsDatasetContainsMoreThanOneThousandUniqueTerms();
         termsLoaderBuildsTrieForGenericQueries();
         termsLoaderResolvesDefaultPathFromProjectOrRepositoryRoot();
@@ -76,12 +78,88 @@ public final class Tests {
         throwsIllegalArgument(() -> trie.suggest("t", -1));
     }
 
+    private static void trieReportsInsertionSteps() {
+        Trie trie = new Trie();
+        java.util.List<Trie.InsertionStep> steps = new java.util.ArrayList<>();
+
+        trie.insert("Apple", steps::add);
+        trie.insert("application", steps::add);
+        trie.insert("APPLE", steps::add);
+
+        equal(3, steps.size());
+        Trie.InsertionStep first = steps.get(0);
+        equal("Apple", first.displayTerm());
+        equal("apple", first.normalizedTerm());
+        equal(5L, first.characters().stream()
+                .filter(Trie.InsertionStep.CharacterStep::newNode)
+                .count());
+        equal("a", first.characters().get(0).character());
+        if (!first.isTerminal()) {
+            throw new AssertionError("The first inserted term should be terminal.");
+        }
+
+        Trie.InsertionStep second = steps.get(1);
+        if (second.characters().get(0).newNode()
+                || second.characters().get(1).newNode()
+                || second.characters().get(2).newNode()
+                || second.characters().get(3).newNode()
+                || !second.characters().get(4).newNode()) {
+            throw new AssertionError("Shared nodes and later new nodes should be reported.");
+        }
+
+        Trie.InsertionStep duplicate = steps.get(2);
+        if (duplicate.characters().stream()
+                .anyMatch(Trie.InsertionStep.CharacterStep::newNode)) {
+            throw new AssertionError("A duplicate normalized term should reuse all nodes.");
+        }
+        if (!duplicate.isTerminal()) {
+            throw new AssertionError("A duplicate normalized term should remain terminal.");
+        }
+    }
+
+    private static void trieReportsSearchGraph() {
+        Trie trie = new Trie();
+        trie.insert("Apple");
+        trie.insert("application");
+        trie.insert("apricot");
+        trie.insert("banana");
+
+        Trie.GraphView app = trie.graph("app", 10);
+        equal(4, app.path().size());
+        equal("raiz", app.path().get(0).label());
+        equal("a", app.path().get(1).label());
+        equal("ap", app.path().get(2).label());
+        equal("app", app.path().get(3).label());
+        equal(List.of("l"), app.branches().stream()
+                .map(Trie.GraphNode::label)
+                .toList());
+        if (!app.prefixFound()) {
+            throw new AssertionError("Existing prefix should be found.");
+        }
+
+        Trie.GraphView missing = trie.graph("axy", 10);
+        equal(false, missing.prefixFound());
+        equal("x", missing.missingCharacter());
+        equal(2, missing.path().size());
+
+        throwsIllegalArgument(() -> trie.graph("a", -1));
+    }
+
     private static void termsLoaderReadsUtf8AndSkipsBlankLines() throws IOException {
         Path file = Files.createTempFile("autocomplete-terms", ".txt");
         try {
             Files.writeString(file, "\nárvore\nÁRVORE\n  \nárvore binária\n", StandardCharsets.UTF_8);
-            Trie trie = TermsLoader.load(file);
+            List<Trie.InsertionStep> steps = new java.util.ArrayList<>();
+            Trie trie = TermsLoader.load(file, steps::add);
             equal(List.of("árvore", "árvore binária"), trie.suggest("ÁR", 10));
+            equal(3, steps.size());
+            equal(1, steps.get(0).index());
+            equal(3, steps.get(0).total());
+            equal(3, steps.get(2).index());
+            if (steps.get(1).characters().stream()
+                    .anyMatch(Trie.InsertionStep.CharacterStep::newNode)) {
+                throw new AssertionError("The normalized duplicate should reuse the existing path.");
+            }
         } finally {
             Files.deleteIfExists(file);
         }

@@ -2,6 +2,8 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
+import java.util.function.Consumer;
 
 public final class TermsLoader {
     private TermsLoader() {
@@ -21,18 +23,34 @@ public final class TermsLoader {
     }
 
     public static Trie load(Path file) throws IOException {
+        return load(file, ignored -> {});
+    }
+
+    public static Trie load(Path file, Consumer<Trie.InsertionStep> observer) throws IOException {
+        if (observer == null) {
+            throw new IllegalArgumentException("Insertion observer must not be null.");
+        }
         Trie trie = new Trie();
         int loadedTerms = 0;
+        List<String> lines = Files.readAllLines(file, StandardCharsets.UTF_8);
+        long validTermCount = lines.stream().filter(line -> !line.isBlank()).count();
 
-        for (String line : Files.readAllLines(file, StandardCharsets.UTF_8)) {
-            if (!line.isBlank()) {
-                trie.insert(line);
-                loadedTerms++;
-            }
+        if (validTermCount == 0) {
+            throw new IOException("Nenhum termo encontrado em " + file);
         }
 
-        if (loadedTerms == 0) {
-            throw new IOException("Nenhum termo encontrado em " + file);
+        for (String line : lines) {
+            if (!line.isBlank()) {
+                loadedTerms++;
+                final int position = loadedTerms;
+                trie.insert(line, step -> observer.accept(new Trie.InsertionStep(
+                        step.displayTerm(),
+                        step.normalizedTerm(),
+                        position,
+                        (int) validTermCount,
+                        step.characters(),
+                        step.isTerminal())));
+            }
         }
         return trie;
     }

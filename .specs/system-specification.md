@@ -30,6 +30,7 @@ Esta especificação descreve o código existente em `tp3/`. Os requisitos de co
 - Trie explícita para inserção e consulta por prefixo.
 - Atualização das sugestões durante a digitação.
 - Estados de interface inicial, com resultados, sem resultados e falha ao carregar.
+- Estado de carregamento que acompanha a criação dos nós da Trie por termo.
 - Testes automatizados Java sem framework de testes externo.
 - Compilação, execução, testes e limpeza por GNU Make e Maven.
 
@@ -80,6 +81,8 @@ Esta especificação descreve o código existente em `tp3/`. Os requisitos de co
 | RF-14 | Não abrir a janela de autocomplete após falha de carregamento; mostrar diálogo de erro e encerrar a inicialização. | `App.start` e `showLoadError`; validação manual do diálogo. |
 | RF-15 | Incluir mais de 1.000 termos de demonstração únicos sem diferenciar caixa, com exemplos de consultas cotidianas. | `termsDatasetContainsMoreThanOneThousandUniqueTerms`. |
 | RF-16 | Carregar o catálogo local e permitir consultar prefixos de termos representativos do catálogo. | `termsLoaderBuildsTrieForGenericQueries`. |
+| RF-17 | Durante o carregamento, mostrar em JavaFX o termo atual, o progresso e o caminho de caracteres produzido pela inserção real na Trie. Destacar nós novos e reutilizados e marcar o término da palavra. | `Trie.InsertionStep`; `TermsLoader.load(file, observer)`; painel de carregamento em `App`. |
+| RF-18 | Durante a digitação, mostrar em JavaFX o grafo atualizado do prefixo consultado: raiz, caminho existente, ramos diretos e eventual primeiro nó inexistente. | `Trie.graph(prefix, maxChildren)`; método `drawTrieGraph` em `App`; teste `trieReportsSearchGraph`. |
 
 ## 6. Regras de dados e consulta
 
@@ -149,9 +152,9 @@ Detalhes observáveis:
 
 | Componente | Responsabilidade | Contrato e limites |
 |---|---|---|
-| `App` | Ponto de entrada JavaFX; escolhe o arquivo; inicia o carregamento; monta janela, estados e listener do campo. | Encaminha o prefixo à Trie. Não implementa o algoritmo da Trie nem lê o arquivo diretamente. |
-| `TermsLoader` | Resolve o caminho padrão e lê todas as linhas UTF-8; cria e preenche uma Trie. | Propaga falhas de I/O; falha com `IOException` se não houver linhas não vazias. Não conhece JavaFX. |
-| `Trie` | Insere termos, percorre prefixos, coleta terminais, ordena e aplica limite. | Independente de arquivos e JavaFX; rejeita argumentos inválidos com `IllegalArgumentException`. |
+| `App` | Ponto de entrada JavaFX; escolhe o arquivo; inicia o carregamento; monta janela, estados e listener do campo. | Encaminha o prefixo à Trie e recebe passos da carga apenas para apresentação. Não implementa o algoritmo da Trie nem lê o arquivo diretamente. |
+| `TermsLoader` | Resolve o caminho padrão e lê todas as linhas UTF-8; cria e preenche uma Trie. | Propaga falhas de I/O; falha com `IOException` se não houver linhas não vazias. Pode emitir passos independentes de JavaFX por observador opcional. |
+| `Trie` | Insere termos, percorre prefixos, coleta terminais, ordena e aplica limite. | Independente de arquivos e JavaFX; pode emitir `InsertionStep` por observador opcional e rejeita argumentos inválidos com `IllegalArgumentException`. |
 | `Trie.Node` | Estrutura interna de nós, filhos indexados por ponto de código e forma original terminal. | Privada; não faz parte da API pública. |
 | `Tests` | Executa verificações determinísticas de Trie, loader, resolução de caminhos e catálogo. | Classe Java executável; não usa framework de teste e não inicia JavaFX. |
 | `autocomplete.css` | Regras visuais dos controles e dos estados de foco. | Recurso local, incluído pelo Maven; sem fontes ou estilos carregados pela rede. |
@@ -382,6 +385,7 @@ A classe `Tests` cobre:
 - leitura UTF-8, linhas em branco e erro para arquivo ausente/vazio;
 - escolha do caminho padrão a partir da raiz do repositório e da pasta do módulo;
 - carregamento do catálogo e sugestões de termos representativos;
+- emissão dos passos de inserção, reutilização de nós e duplicatas;
 - presença de mais de 1.000 termos únicos e conteúdo esperado do dataset.
 
 Não há testes automatizados para interação visual JavaFX. A aparência, foco, digitação e diálogo de erro dependem de verificação manual em ambiente gráfico.

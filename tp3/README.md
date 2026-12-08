@@ -73,6 +73,31 @@ Na primeira execução, Maven baixa os módulos OpenJFX declarados em `tp3/pom.x
 
 Um arquivo ausente, ilegível ou sem termos válidos impede a inicialização e gera uma mensagem de erro.
 
+## Visualizar o carregamento da Trie
+
+Durante o carregamento, uma cena de inicialização mostra:
+
+- o termo atual sendo inserido;
+- o progresso entre os termos válidos do catálogo;
+- o caminho de caracteres normalizado;
+- nós novos em azul e nós reutilizados em cinza;
+- o marcador `FIM` quando o nó atual representa o término de um termo.
+
+A visualização acompanha o carregamento real da Trie; ela não usa dados separados nem substitui a
+implementação da estrutura. Ao terminar o carregamento, a mesma janela passa para o autocomplete.
+
+## Visualizar o grafo durante a pesquisa
+
+Ao digitar um prefixo, o painel à direita destaca na Trie:
+
+- a raiz e os nós existentes percorridos pelo prefixo;
+- o nó que não existe, quando o prefixo não possui caminho na Trie;
+- os próximos ramos disponíveis a partir do nó atual;
+- nós terminal em verde e nós intermediários em cinza ou azul claro.
+
+O grafo mostra até 12 ramos diretos do nó consultado e não altera a consulta, que continua limitada a
+10 sugestões pela lógica existente.
+
 ## Testes automatizados
 
 Na raiz do repositório, compile e execute os testes automatizados:
