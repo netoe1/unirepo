@@ -131,3 +131,33 @@ As tasks estão ordenadas por dependência. As decisões de produto e de ambient
 - [x] Revalidar a integração e a documentação das tasks T7 e T8 após a migração.
 
 **Critérios de conclusão:** migração JavaFX executável pelo Makefile, regras preservadas, testes passando e estados visuais conferidos manualmente.
+
+## Fase 6 — Visualização do carregamento da Trie
+
+### T10 — Mostrar a construção da Trie passo a passo
+
+**Estado:** aprovada pelo pedido “execute”.
+
+**Depende de:** T3, T5 e T9.
+
+- [x] Emitir eventos de inserção independentes de JavaFX a partir da Trie.
+- [x] Propagar os eventos pelo carregador sem alterar o comportamento da API existente.
+- [x] Mostrar o progresso, o termo atual e a estrutura acumulada da Trie em uma árvore navegável durante o carregamento.
+- [x] Reutilizar os nós compartilhados, expandir o ramo atual e marcar os términos de termos.
+- [x] Preservar a troca para o autocomplete após a carga e o diálogo de erro em caso de falha.
+- [x] Executar testes automatizados da visualização.
+- [x] Atualizar especificação, decisões e README com o fluxo aprovado.
+- [ ] Confirmar manualmente o painel gráfico em ambiente de usuário.
+
+## Fase 7 — Grafo da Trie durante a pesquisa
+
+### T11 — Mostrar o grafo conforme o usuário pesquisa
+
+**Depende de:** T3, T6 e T10.
+
+- [x] Expor por meio da Trie um snapshot do caminho do prefixo e dos ramos diretos.
+- [x] Atualizar o painel lateral em cada alteração do campo.
+- [x] Destacar caminho encontrado, caminho inexistente e nós terminal.
+- [x] Limitar os ramos exibidos para manter o painel legível.
+- [ ] Executar smoke check gráfico da pesquisa.
+- [ ] Registrar a verificação visual no ambiente do usuário.
