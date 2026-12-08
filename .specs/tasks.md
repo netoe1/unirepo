@@ -142,8 +142,8 @@ As tasks estão ordenadas por dependência. As decisões de produto e de ambient
 
 - [x] Emitir eventos de inserção independentes de JavaFX a partir da Trie.
 - [x] Propagar os eventos pelo carregador sem alterar o comportamento da API existente.
-- [x] Mostrar o progresso, o termo atual e o caminho de caracteres em um painel lateral durante o carregamento.
-- [x] Diferenciar nós novos, nós reutilizados e término de termo na interface.
+- [x] Mostrar o progresso, o termo atual e a estrutura acumulada da Trie em uma árvore navegável durante o carregamento.
+- [x] Reutilizar os nós compartilhados, expandir o ramo atual e marcar os términos de termos.
 - [x] Preservar a troca para o autocomplete após a carga e o diálogo de erro em caso de falha.
 - [x] Executar testes automatizados da visualização.
 - [x] Atualizar especificação, decisões e README com o fluxo aprovado.

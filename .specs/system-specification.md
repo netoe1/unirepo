@@ -81,7 +81,7 @@ Esta especificação descreve o código existente em `tp3/`. Os requisitos de co
 | RF-14 | Não abrir a janela de autocomplete após falha de carregamento; mostrar diálogo de erro e encerrar a inicialização. | `App.start` e `showLoadError`; validação manual do diálogo. |
 | RF-15 | Incluir mais de 1.000 termos de demonstração únicos sem diferenciar caixa, com exemplos de consultas cotidianas. | `termsDatasetContainsMoreThanOneThousandUniqueTerms`. |
 | RF-16 | Carregar o catálogo local e permitir consultar prefixos de termos representativos do catálogo. | `termsLoaderBuildsTrieForGenericQueries`. |
-| RF-17 | Durante o carregamento, mostrar em JavaFX o termo atual, o progresso e o caminho de caracteres produzido pela inserção real na Trie. Destacar nós novos e reutilizados e marcar o término da palavra. | `Trie.InsertionStep`; `TermsLoader.load(file, observer)`; painel de carregamento em `App`. |
+| RF-17 | Durante o carregamento, mostrar em JavaFX uma árvore acumulada e navegável, atualizada com os nós criados/reutilizados por cada inserção, destacando o ramo atual e marcando términos de palavras. | `Trie.InsertionStep`; `TermsLoader.load(file, observer)`; `TreeView` de carregamento em `App`. |
 | RF-18 | Durante a digitação, mostrar em JavaFX o grafo atualizado do prefixo consultado: raiz, caminho existente, ramos diretos e eventual primeiro nó inexistente. | `Trie.graph(prefix, maxChildren)`; método `drawTrieGraph` em `App`; teste `trieReportsSearchGraph`. |
 
 ## 6. Regras de dados e consulta
