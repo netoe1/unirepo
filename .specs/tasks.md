@@ -44,6 +44,7 @@ As tasks estão ordenadas por dependência. As decisões de produto e de ambient
 - [x] Implementar a busca do nó correspondente ao prefixo e a coleta de termos completos a partir desse nó.
 - [x] Aplicar de forma consistente as regras aprovadas para comparação, duplicatas, prefixo vazio, ordenação e limite de resultados.
 - [x] Evitar busca linear como mecanismo principal de consulta.
+- [x] Basear a implementação da Trie no protótipo [`TriePrototipo.java`](../tp3/src/TriePrototipo.java), adaptando-o para a API, os nós e os recursos de visualização usados pela aplicação.
 
 **Critérios de conclusão:** a consulta retorna somente termos completos que correspondem ao prefixo pelas regras especificadas; a Trie pode ser usada sem abrir a interface.
 
